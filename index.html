@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Killer Fish — Portfolio</title>
+  <meta name="description" content="Killer Fish — Roblox creator: scripting, building, modeling, UI" />
+  <meta name="color-scheme" content="light dark">
+  <style>
+    :root{
+      --bg:#000000; /* default black */
+      --panel:#0b1220;
+      --text:#e6eef6;
+      --muted:#9aa9b8;
+      --brand:#0ea5e9;
+      --accent:#22d3ee;
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      --radius:16px;
+      --container:1200px;
+    }
+    html.light{ --bg:#f6f9fb; --panel:#ffffff; --text:#071023; --muted:#556677; --glass: rgba(0,0,0,0.03); }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
+    .container{max-width:var(--container);margin:0 auto;padding:0 1rem}
+
+    /* Header */
+    header{position:sticky;top:0;z-index:120;background:linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.12));backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,0.02)}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:.9rem 0}
+    .brand{display:flex;align-items:center;gap:.75rem}
+    .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--accent));display:grid;place-items:center;font-weight:800;color:#001}
+    nav ul{display:flex;gap:.5rem;align-items:center;margin:0;padding:0;list-style:none}
+    nav a{color:var(--muted);text-decoration:none;padding:.4rem .6rem;border-radius:10px;font-weight:600}
+    nav a.active, nav a:hover{color:var(--text);background:var(--glass)}
+    .controls{display:flex;gap:.6rem;align-items:center}
+    .btn{background:linear-gradient(90deg,var(--brand),var(--accent));border:none;color:#021; padding:.6rem .9rem;border-radius:12px;font-weight:700;cursor:pointer;position:relative;overflow:hidden}
+    .ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--text)}
+
+    /* hero */
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:2rem;align-items:center;padding:5.5rem 0}
+    .kicker{color:var(--brand);text-transform:uppercase;letter-spacing:.18em;font-weight:800}
+    h1{font-size:clamp(2rem,4.6vw,3.4rem);margin:.3rem 0}
+    .lead{color:var(--muted);font-size:1.05rem}
+
+    /* avatar card */
+    .avatar{width:100%;max-width:420px;border-radius:18px;padding:1rem;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);position:relative;overflow:hidden}
+    .avatar .art{width:100%;height:360px;border-radius:12px;background:linear-gradient(120deg, rgba(14,165,233,0.12), rgba(34,211,238,0.06));display:grid;place-items:center}
+
+    /* progress bar */
+    .progress-wrap{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;width:260px;height:8px;background:var(--glass-2);border-radius:999px;overflow:hidden;z-index:140;border:1px solid rgba(255,255,255,0.03)}
+    .progress{height:100%;width:0%;background:linear-gradient(90deg,var(--brand),var(--accent));transition:width .12s linear}
+
+    /* sections */
+    .section{padding:3rem 0}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;padding:1rem;border:1px solid rgba(255,255,255,0.03)}
+
+    /* portfolio grid */
+    .portfolio-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+    .cats{display:flex;gap:.6rem;flex-wrap:wrap}
+    .cat{padding:.45rem .75rem;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);cursor:pointer}
+    .cat.active{background:linear-gradient(90deg,var(--brand),var(--accent));color:#021;transform:translateY(-4px);box-shadow:0 18px 50px rgba(14,165,233,0.08)}
+    .media-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
+
+    .media-item{background:linear-gradient(180deg, rgba(0,0,0,0.18), rgba(255,255,255,0.02));border-radius:12px;overflow:hidden;position:relative;border:1px solid rgba(255,255,255,0.03);min-height:180px;display:flex;flex-direction:column}
+    .media-thumb{flex:1;background-size:cover;background-position:center}
+    .media-meta{padding:.6rem;background:linear-gradient(180deg, rgba(0,0,0,0.05), rgba(0,0,0,0));display:flex;align-items:center;justify-content:space-between}
+    .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:999px;background:linear-gradient(90deg,var(--brand),var(--accent));display:grid;place-items:center;opacity:0.95;cursor:pointer}
+
+    /* modal */
+    .modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(2,6,23,0.6);z-index:200;opacity:0;pointer-events:none;transition:opacity .18s}
+    .modal.open{opacity:1;pointer-events:auto}
+    .modal .sheet{width:min(980px,96%);background:var(--panel);border-radius:12px;padding:1rem;box-shadow:0 30px 80px rgba(2,6,23,.6)}
+
+    /* animations & reveal */
+    .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s cubic-bezier(.2,.9,.3,1),transform .6s cubic-bezier(.2,.9,.3,1)}
+    .reveal.visible{opacity:1;transform:none}
+    .tilt{transition:transform .2s ease}
+
+    /* responsive */
+    @media(max-width:980px){.hero{grid-template-columns:1fr}.media-grid{grid-template-columns:repeat(2,1fr)} }
+    @media(max-width:600px){.media-grid{grid-template-columns:1fr}.nav ul{display:none}}
+
+    /* small helpers */
+    .muted{color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo">KF</div>
+        <div>
+          <div style="font-weight:800">Killer Fish</div>
+          <div class="muted" style="font-size:.85rem">@MAHDI05YT • killer_fishh</div>
+        </div>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#portfolio">Works</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="controls">
+        <button class="ghost" id="resumeBtn">Resume</button>
+        <button class="btn" id="commissionBtn">Open for commissions</button>
+        <button class="btn" id="themeBtn" aria-pressed="false">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="progress-wrap" aria-hidden="true"><div class="progress" id="progress"></div></div>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="kicker reveal" data-reveal>Hi, I'm</p>
+        <h1 class="reveal" data-reveal style="--i:0">Killer Fish <span style="display:block;color:var(--brand);font-weight:700">Roblox creator — scripting • building • modeling • UI</span></h1>
+        <p class="lead reveal" data-reveal style="--i:1">I make polished Roblox experiences and UI. Below are categorized showcases where you can drop screenshots or videos of past work.</p>
+        <div style="margin-top:1rem" class="reveal" data-reveal style="--i:2">
+          <button class="btn" id="seeWorks">See works</button>
+          <button class="ghost" onclick="location.href='#contact'">Contact</button>
+        </div>
+      </div>
+      <div class="avatar reveal parallax" data-reveal style="--i:1">
+        <div class="art">
+          <!-- Using your ProfilePicture.png as the avatar -->
+          <img src="images/ProfilePicture.png" alt="Killer Fish Profile" style="width:220px;height:220px;border-radius:18px;object-fit:cover">
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <div class="card reveal" data-reveal>
+        <h3>About</h3>
+        <p class="muted">Name: <strong>Killer Fish</strong></p>
+        <p class="muted">Discord: <strong>killer_fishh</strong></p>
+        <p>I build in Roblox — scripting systems, building optimized maps, modeling assets, and crafting clean UI. I focus on performance, player experience, and maintainable code.</p>
+      </div>
+    </section>
+
+    <section id="portfolio" class="section">
+      <div class="portfolio-head">
+        <div>
+          <h3>Previous works</h3>
+          <p class="muted">Click a category to view my work.</p>
+        </div>
+        <div class="cats" role="tablist">
+          <button class="cat active" data-cat="scripting">Scripting</button>
+          <button class="cat" data-cat="building">Building</button>
+          <button class="cat" data-cat="modeling">Modeling</button>
+          <button class="cat" data-cat="ui">UI</button>
+        </div>
+      </div>
+
+      <div id="mediaGrid" class="media-grid reveal" data-reveal style="--i:0">
+        <!-- Content will be dynamically loaded by JavaScript -->
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="card reveal" data-reveal>
+        <h3>Contact & Commissions</h3>
+        <p class="muted">Open for commissions: <strong id="commText">Open</strong></p>
+        <form id="contactForm" style="display:grid;gap:.6rem;max-width:640px;margin-top:.6rem">
+          <input name="name" placeholder="Your name" style="padding:.6rem;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--text)" required />
+          <input name="email" type="email" placeholder="you@example.com" style="padding:.6rem;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--text)" required />
+          <textarea name="message" rows="5" placeholder="Project details..." style="padding:.6rem;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--text)" required></textarea>
+          <div style="display:flex;gap:.6rem"><button class="btn" type="submit">Send message</button><span id="formStatus" class="muted"></span></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="sheet">
+      <button id="closeModal" class="ghost" style="float:right">Close</button>
+      <div id="modalInner" style="padding-top:1rem"></div>
+    </div>
+  </div>
+
+  <footer style="padding:2rem 0;text-align:center;color:var(--muted)">© <span id="year"></span> Killer Fish — <span class="muted">Discord: killer_fishh • Roblox: @MAHDI05YT</span></footer>
+
+  <script>
+    // theme toggle (default black)
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('themeBtn');
+    try{ const saved = localStorage.getItem('theme'); if(saved==='light') root.classList.add('light'); }catch(e){}
+    function updateThemeButton(){ themeBtn.textContent = root.classList.contains('light') ? '🌞' : '🌙'; themeBtn.setAttribute('aria-pressed', String(root.classList.contains('light'))); }
+    updateThemeButton();
+    themeBtn.addEventListener('click', ()=>{ const isLight = root.classList.toggle('light'); try{ localStorage.setItem('theme', isLight ? 'light' : 'dark'); }catch(e){}; updateThemeButton(); });
+
+    // progress bar
+    const progress = document.getElementById('progress');
+    const updateProgress = ()=>{ const scrolled = (window.scrollY/(document.documentElement.scrollHeight - window.innerHeight))*100; progress.style.width = Math.max(0,Math.min(100,scrolled)) + '%'; };
+    window.addEventListener('scroll', updateProgress, {passive:true}); updateProgress();
+
+    // reveal animations
+    const reveals = document.querySelectorAll('[data-reveal]');
+    const obs = new IntersectionObserver((entries)=>{ entries.forEach(ent=>{ if(ent.isIntersecting){ ent.target.classList.add('visible'); obs.unobserve(ent.target); } }); }, {threshold: .12});
+    reveals.forEach(r=>obs.observe(r));
+
+    // tilt effect for media items
+    document.querySelectorAll('.tilt').forEach(item=>{
+      item.addEventListener('mousemove', e=>{
+        const rect = item.getBoundingClientRect(); const x = (e.clientX - rect.left) - rect.width/2; const y = (e.clientY - rect.top) - rect.height/2;
+        item.style.transform = `perspective(900px) rotateX(${(-y/20)}deg) rotateY(${(x/20)}deg)`;
+      });
+      item.addEventListener('mouseleave', ()=>{ item.style.transform='none'; });
+    });
+
+    // categories switching - UPDATED WITH ALL YOUR IMAGES
+    const rbData = {
+      scripting:[
+        {title:'Advanced Gun System', type:'image', src:'images/AdvancedGunSystem.png'},
+        {title:'Combat Framework', type:'image', src:'images/CombatFrameWork.png'},
+        {title:'Data Saving Leader Stats', type:'image', src:'images/datasavingleaerstats.png'},
+        {title:'Emote System', type:'image', src:'images/EmoteSystem.png'},
+        {title:'Inventory System', type:'image', src:'images/inventorySystem.png'},
+        {title:'NPC System', type:'image', src:'images/npcsystem.png'},
+        {title:'Parkour Movement', type:'image', src:'images/ParkourMovement.png'},
+        {title:'Spawn Animations', type:'image', src:'images/SpawnAnimations.png'},
+        {title:'Spin Wheel System', type:'image', src:'images/spinvheelsystem.png'},
+        {title:'World Generation', type:'image', src:'images/WorldGeneration.png'}
+      ],
+      building:[
+        {title:'Doors Randomization', type:'image', src:'images/doors randomization.png'},
+        {title:'Grow A Game Build', type:'image', src:'images/growagamebuild.png'},
+        {title:'High Quality Room Randomization', type:'image', src:'images/HighQualityRoomRandomization.png'},
+        {title:'Tycoon Plot Build', type:'image', src:'images/tycoonplotbuild.png'}
+      ],
+      modeling:[
+        {title:'Character Models', type:'image', src:'images/ProfilePicture.png'},
+        {title:'Character Selector System', type:'image', src:'images/CharacterSelectorSystem.png'}
+      ],
+      ui:[
+        {title:'Cords UI', type:'image', src:'images/CordsUI.png'},
+        {title:'Group Reward System', type:'image', src:'images/groupreward.png'},
+        {title:'Hotbar with Moves', type:'image', src:'images/hotbarwithmoves.png'},
+        {title:'Inventory UI', type:'image', src:'images/inventory.png'},
+        {title:'Profile UI', type:'image', src:'images/ProfileUI.png'},
+        {title:'Shop GUI', type:'image', src:'images/shopguipng'},
+        {title:'Shop UI', type:'image', src:'images/ShopUI.png'},
+        {title:'Working Global LeaderBoard', type:'image', src:'images/WorkingGlobalLeaderBoard.png'},
+        {title:'Working Group Reward System', type:'image', src:'images/WorkingGroupRewardsystem.png'}
+      ]
+    };
+    
+    const cats = document.querySelectorAll('.cat');
+    const mediaGrid = document.getElementById('mediaGrid');
+    
+    function loadCategory(cat){
+      mediaGrid.innerHTML = '';
+      (rbData[cat] || []).forEach((m, i) => {
+        const div = document.createElement('div');
+        div.className = 'media-item tilt reveal';
+        div.setAttribute('data-type', m.type);
+        div.setAttribute('data-src', m.src || '');
+        
+        const thumb = document.createElement('div');
+        thumb.className = 'media-thumb';
+        
+        // Set background image if src is provided
+        if (m.src) {
+          thumb.style.backgroundImage = `url('${m.src}')`;
+        } else {
+          thumb.style.backgroundImage = 'linear-gradient(120deg, rgba(14,165,233,0.08), rgba(34,211,238,0.04))';
+        }
+        
+        const meta = document.createElement('div');
+        meta.className = 'media-meta';
+        meta.innerHTML = `
+          <div>
+            <div style="font-weight:700">${m.title}</div>
+            <div class="muted" style="font-size:.85rem">${cat}</div>
+          </div>
+          <div><button class="ghost openPreview">Preview</button></div>
+        `;
+        
+        div.appendChild(thumb);
+        div.appendChild(meta);
+        mediaGrid.appendChild(div);
+      });
+      
+      // Re-run observers and attach event listeners
+      document.querySelectorAll('.reveal').forEach(r => obs.observe(r));
+      document.querySelectorAll('.tilt').forEach(it => {
+        it.addEventListener('mousemove', e => {
+          const rect = it.getBoundingClientRect();
+          const x = (e.clientX - rect.left) - rect.width/2;
+          const y = (e.clientY - rect.top) - rect.height/2;
+          it.style.transform = `perspective(900px) rotateX(${-y/20}deg) rotateY(${x/20}deg)`;
+        });
+        it.addEventListener('mouseleave', () => it.style.transform = 'none');
+      });
+      
+      attachPreview();
+    }
+    
+    cats.forEach(b=>b.addEventListener('click', ()=>{ cats.forEach(x=>x.classList.remove('active')); b.classList.add('active'); loadCategory(b.dataset.cat); }));
+    // initial
+    loadCategory('scripting');
+
+    // modal preview - UPDATED TO SHOW ACTUAL IMAGES
+    const modal = document.getElementById('modal'); 
+    const modalInner = document.getElementById('modalInner');
+    
+    function attachPreview() {
+      document.querySelectorAll('.openPreview').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const item = e.target.closest('.media-item');
+          const type = item.getAttribute('data-type');
+          const src = item.getAttribute('data-src');
+          
+          modal.classList.add('open');
+          modal.setAttribute('aria-hidden', 'false');
+          
+          if (src) {
+            // Show actual image if src exists
+            modalInner.innerHTML = `
+              <div style="display: flex; justify-content: center; align-items: center;">
+                <img src="${src}" style="max-width:100%;max-height:70vh;border-radius:8px;" alt="Preview">
+              </div>
+            `;
+          } else {
+            modalInner.innerHTML = `<div style="width:100%;height:540px;display:grid;place-items:center;background:linear-gradient(120deg, rgba(14,165,233,0.06), rgba(34,211,238,0.03));">Image placeholder</div>`;
+          }
+        });
+      });
+    }
+    
+    attachPreview();
+    
+    document.getElementById('closeModal').addEventListener('click', ()=>{ 
+      modal.classList.remove('open'); 
+      modal.setAttribute('aria-hidden','true'); 
+      modalInner.innerHTML=''; 
+    });
+    
+    modal.addEventListener('click', (e)=>{ 
+      if(e.target===modal) { 
+        modal.classList.remove('open'); 
+        modal.setAttribute('aria-hidden','true'); 
+        modalInner.innerHTML=''; 
+      } 
+    });
+
+    // commission button toggle
+    const commissionBtn = document.getElementById('commissionBtn'); 
+    const commText = document.getElementById('commText'); 
+    let openForCommissions = true;
+    
+    function updateCommission(){ 
+      commissionBtn.textContent = openForCommissions ? 'Open for commissions' : 'Not taking commissions'; 
+      commText.textContent = openForCommissions ? 'Open' : 'Closed'; 
+      commissionBtn.style.opacity = openForCommissions ? '1' : '0.6'; 
+    }
+    
+    commissionBtn.addEventListener('click', ()=>{ 
+      openForCommissions = !openForCommissions; 
+      updateCommission(); 
+    }); 
+    
+    updateCommission();
+
+    // contact form - UPDATED WITH DISCORD WEBHOOK INTEGRATION
+    const webhookURL = 'https://discord.com/api/webhooks/1409935922257989702/ZNeJgU7diANkc9ArmbY2EPsjp4vF0Pc3U4SRQDhlmwVSa5tljDjEKTUHJtPPpeKqvz0V';
+    
+    document.getElementById('contactForm').addEventListener('submit', async (e)=>{ 
+      e.preventDefault(); 
+      const formStatus = document.getElementById('formStatus');
+      formStatus.textContent='Sending...';
+      
+      const formData = new FormData(e.target);
+      const name = formData.get('name');
+      const email = formData.get('email');
+      const message = formData.get('message');
+      
+      try {
+        // Send to Discord webhook
+        const response = await fetch(webhookURL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            content: null,
+            embeds: [
+              {
+                title: "New Contact Form Submission",
+                color: 3447003,
+                fields: [
+                  {
+                    name: "Name",
+                    value: name,
+                    inline: true
+                  },
+                  {
+                    name: "Email",
+                    value: email,
+                    inline: true
+                  },
+                  {
+                    name: "Message",
+                    value: message
+                  }
+                ],
+                timestamp: new Date().toISOString()
+              }
+            ],
+            username: "Portfolio Contact Form",
+            avatar_url: "https://cdn.discordapp.com/embed/avatars/0.png"
+          })
+        });
+        
+        if (response.ok) {
+          formStatus.textContent='Sent — thanks!';
+          e.target.reset();
+        } else {
+          throw new Error('Failed to send message');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        formStatus.textContent='Error sending message. Please try again.';
+      }
+    });
+
+    // CTA see works
+    document.getElementById('seeWorks').addEventListener('click', ()=>{ 
+      document.getElementById('portfolio').scrollIntoView({behavior:'smooth'}); 
+    });
+
+    // year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // reduced motion
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ 
+      document.querySelectorAll('.reveal').forEach(r=>{ 
+        r.style.transition='none'; 
+        r.classList.add('visible'); 
+      }); 
+    }
+  </script>
+</body>
+</html>
